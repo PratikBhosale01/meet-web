@@ -1,0 +1,107 @@
+<div class="room-shell">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-small">
+        <span class="material-icons-round">videocam</span>
+        <span>MeetWeb</span>
+      </div>
+      <div class="room-badge">
+        <span class="material-icons-round">meeting_room</span>
+        <span class="room-id-text" title="{{ roomId }}">{{ roomId }}</span>
+        <button class="copy-btn" (click)="copyRoomId()" title="Copy room ID">
+          <span class="material-icons-round">content_copy</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="status-dot" [class.connected]="wsConnected"></div>
+      <span class="status-text">{{ status }}</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="user-chip">
+        <span class="material-icons-round">person</span>
+        {{ userId }}
+        <span class="host-badge" *ngIf="isHost">Host</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Video grid -->
+  <main class="video-grid" [attr.data-count]="participants.length">
+    <div
+      class="video-tile"
+      *ngFor="let p of participants; trackBy: trackByUser"
+      [class.local]="p.isLocal"
+    >
+      <video
+        #videoEl
+        [attr.data-user]="p.userId"
+        autoplay
+        playsinline
+        [muted]="p.isLocal"
+      ></video>
+
+      <!-- No stream placeholder -->
+      <div class="no-video" *ngIf="!p.stream">
+        <div class="avatar-circle">
+          <span class="material-icons-round">person</span>
+        </div>
+        <span>Connecting…</span>
+      </div>
+
+      <!-- Name tag -->
+      <div class="name-tag">
+        <span class="material-icons-round" *ngIf="p.isLocal && !micOn">mic_off</span>
+        {{ p.userId }}
+        <span class="you-label" *ngIf="p.isLocal">(you)</span>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="participants.length <= 1">
+      <span class="material-icons-round">people</span>
+      <p>Waiting for others to join…</p>
+      <button class="btn btn-ghost btn-sm" (click)="copyRoomId()">
+        <span class="material-icons-round">share</span>
+        Share room code
+      </button>
+    </div>
+  </main>
+
+  <!-- Controls bar -->
+  <footer class="controls">
+    <div class="controls-inner">
+
+      <button
+        class="ctrl-btn"
+        [class.off]="!micOn"
+        (click)="toggleMic()"
+        [title]="micOn ? 'Mute microphone' : 'Unmute microphone'"
+      >
+        <span class="material-icons-round">{{ micOn ? 'mic' : 'mic_off' }}</span>
+        <span class="ctrl-label">{{ micOn ? 'Mute' : 'Unmute' }}</span>
+      </button>
+
+      <button
+        class="ctrl-btn"
+        [class.off]="!camOn"
+        (click)="toggleCam()"
+        [title]="camOn ? 'Turn off camera' : 'Turn on camera'"
+      >
+        <span class="material-icons-round">{{ camOn ? 'videocam' : 'videocam_off' }}</span>
+        <span class="ctrl-label">{{ camOn ? 'Stop video' : 'Start video' }}</span>
+      </button>
+
+      <button class="ctrl-btn leave" (click)="leaveRoom()" title="Leave call">
+        <span class="material-icons-round">call_end</span>
+        <span class="ctrl-label">Leave</span>
+      </button>
+
+    </div>
+  </footer>
+
+</div>
